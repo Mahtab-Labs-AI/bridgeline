@@ -69,10 +69,13 @@ class VerboseRateLimiter(
         return total
     }
 
-    /** Starts a new window once the current one is over; only the CAS winner resets it. */
+    /** Starts a new window once the current one is over; only the CAS winner resets it.
+     *  A clock that jumps backwards (wall-clock NTP/NITZ correction) also rolls: otherwise
+     *  `now - start` stays negative and the window would never advance. Callers should prefer a
+     *  monotonic clock (`SystemClock.elapsedRealtime`) so that case never arises. */
     private fun roll(bucket: Bucket, now: Long) {
         val start = bucket.windowStart.get()
-        if (start != Long.MIN_VALUE && now - start < windowMs) return
+        if (start != Long.MIN_VALUE && now >= start && now - start < windowMs) return
         if (!bucket.windowStart.compareAndSet(start, now)) return
         bucket.carried.addAndGet(bucket.suppressed.getAndSet(0))
         bucket.count.set(0)

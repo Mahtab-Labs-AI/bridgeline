@@ -207,6 +207,7 @@ class SessionControllerTest {
         scope: CoroutineScope,
         watchdogIntervalMs: Long = 30_000L,
         now: () -> Long = { 0L },
+        elapsedRealtime: () -> Long = now,
         link: FakeLink = FakeLink(),
         slots: MemorySlots = MemorySlots(),
         config: SessionConfig = USB_ONLY,
@@ -227,6 +228,7 @@ class SessionControllerTest {
         scope = scope,
         watchdogIntervalMs = watchdogIntervalMs,
         now = now,
+        elapsedRealtime = elapsedRealtime,
         verbose = verbose,
     )
 
@@ -292,7 +294,12 @@ class SessionControllerTest {
     fun `a flood of proxy events is rate limited and the next window reports how many were held back`() = runTest {
         var clock = 0L
         val sinks = mutableListOf<(ProxyEvent) -> Unit>()
-        val c = controller(scope = backgroundScope, verbose = { true }, eventSinks = sinks, now = { clock })
+        val c = controller(
+            scope = backgroundScope,
+            verbose = { true },
+            eventSinks = sinks,
+            elapsedRealtime = { clock },
+        )
         c.start(); runCurrent()
         val flooder = InetAddress.getByName("192.168.49.12")
         val refused = ProxyEvent.Refused(flooder, ProxyEvent.RefusalReason.PER_PEER_CAP)

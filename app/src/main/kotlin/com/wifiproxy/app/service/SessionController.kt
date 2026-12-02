@@ -1,5 +1,6 @@
 package com.wifiproxy.app.service
 
+import android.os.SystemClock
 import com.wifiproxy.app.egress.SessionEgress
 import com.wifiproxy.app.logs.VERBOSE_AUTO_OFF_MESSAGE
 import com.wifiproxy.app.logs.VERBOSE_PREFIX
@@ -146,9 +147,9 @@ private class StartInterruptedByStopException : Exception()
  * [SessionConfig.wifi] is set. Degraded means no mobile data, or (Wi-Fi sessions) a link that
  * isn't Up; [degradedReason] says which.
  *
- * [egress], [link], [slots], [config], [serverFactory], [now] and [scope] are all injected so the
- * state transitions, the degraded/recover path and the watchdog rebuild can be unit-tested on the
- * JVM with fakes; [ProxySessionService] supplies the real ones.
+ * [egress], [link], [slots], [config], [serverFactory], [now], [elapsedRealtime] and [scope] are
+ * all injected so the state transitions, the degraded/recover path and the watchdog rebuild can be
+ * unit-tested on the JVM with fakes; [ProxySessionService] supplies the real ones.
  *
  * **Serialization (C2):** [start], [stop], the watchdog body, the network-generation rebuild,
  * `onLinkChange`'s filter refresh and the link-state collector all run as coroutines launched on
@@ -180,6 +181,9 @@ class SessionController(
     private val usbPort: Int = DEFAULT_PORT,
     private val serverFactory: SessionServerFactory = defaultServerFactory,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Monotonic clock for [proxyEventLimiter] only; wall [now] stays for log timestamps.
+     *  Defaults to [SystemClock.elapsedRealtime] so NTP/NITZ jumps cannot freeze the window. */
+    private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
     private val scope: CoroutineScope,
     private val watchdogIntervalMs: Long = DEFAULT_WATCHDOG_INTERVAL_MS,
     /** Whether verbose lines are logged right now; checked per line, from any thread. Must be
@@ -909,7 +913,7 @@ class SessionController(
     }
 
     /** 10 lines per (peer, event type) and 100 in total per second, for [onProxyEvent] only. */
-    private val proxyEventLimiter = VerboseRateLimiter(clock = now)
+    private val proxyEventLimiter = VerboseRateLimiter(clock = elapsedRealtime)
 
     /**
      * Appends `[v] message` while [verbose] is on, else does nothing. For internal detail from

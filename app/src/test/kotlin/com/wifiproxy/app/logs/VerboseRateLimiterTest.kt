@@ -45,6 +45,17 @@ class VerboseRateLimiterTest {
     }
 
     @Test
+    fun `a clock that jumps backwards mid-window still rolls instead of starving`() {
+        admitted(a, refused, 10)
+        assertEquals(SUPPRESSED, limiter.admit(a, refused))
+        // Wall-clock NTP/NITZ correction: now is earlier than windowStart.
+        now = -5_000
+        assertEquals(1, limiter.admit(a, refused)) // the one suppressed above, then a fresh window
+        assertEquals(9, admitted(a, refused, 9))
+        assertEquals(SUPPRESSED, limiter.admit(a, refused))
+    }
+
+    @Test
     fun `a global cap of 100 per second across all keys`() {
         val peers = (1..20).map { InetAddress.getByName("192.168.49.${100 + it}") }
         val total = peers.sumOf { admitted(it, refused, 10) }
