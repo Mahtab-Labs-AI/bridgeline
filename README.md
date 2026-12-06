@@ -40,7 +40,7 @@ Contributions are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) to get st
 | `:proxy-core` | Plan 1 (done) | Pure Kotlin/JVM proxy data plane: slots/admission, parser, PAC/mobileconfig/probes, destination filter, dialer, NIO tunnel server |
 | `:app` | Plans 2a (USB) and 2b (Wi-Fi Direct), done | Android host app (service, Wi-Fi Direct, USB, cellular egress, UI) |
 
-`:proxy-core` has 214 tests and `:app` has 249, all green, with zero Kotlin warnings.
+`:proxy-core` has 217 tests and `:app` has 255, all green, with zero Kotlin warnings.
 
 ## Build and test (Windows)
 

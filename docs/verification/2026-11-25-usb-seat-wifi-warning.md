@@ -57,7 +57,7 @@ Task arguments (all use `--max-workers=1`):
 Local memory flags appended to every invocation: `--no-daemon --console=plain`,
 `-Dorg.gradle.jvmargs=-Xmx768m -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8`,
 `-Pkotlin.compiler.execution.strategy=in-process`, and
-`--init-script C:\Users\behzad\AppData\Local\Temp\usb-seat-low-memory.gradle`.
+`--init-script %TEMP%\usb-seat-low-memory.gradle`.
 That temporary init script sets all Test tasks to `maxHeapSize = '256m'`, `maxParallelForks = 1`,
 and `jvmArgs '-XX:ActiveProcessorCount=2'`; process-local `JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2`.
 The limits follow the prior documented machine workaround (`artifacts/IMPLEMENTATION.md` in the archive).
